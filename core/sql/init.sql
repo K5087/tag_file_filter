@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS files (
+	uid INTEGER PRIMARY KEY,
+	path TEXT NOT NULL DEFAULT '',
+	extension TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_file_extension
+ON files(extension);
+
+CREATE TABLE IF NOT EXISTS tags (
+	id INTEGER PRIMARY KEY,
+	name TEXT NOT NULL UNIQUE,
+	priority INTEGER NOT NULL UNIQUE,
+	color TEXT NOT NULL DEFAULT '#6ba5f5'
+);
+
+CREATE TABLE IF NOT EXISTS file_tags (
+	file_uid INTEGER NOT NULL,
+	tag_id INTEGER NOT NULL,
+	PRIMARY KEY (file_uid, tag_id),
+	FOREIGN KEY (tag_id)
+		REFERENCES tags(id) ON DELETE CASCADE,
+
+	FOREIGN KEY (file_uid)
+		REFERENCES files(uid) ON DELETE CASCADE
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_tag_files
+ON file_tags(tag_id, file_uid);
+
+CREATE TEMP TABLE IF NOT EXISTS tfs_scan_seen (
+	uid INTEGER PRIMARY KEY
+);

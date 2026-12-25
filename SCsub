@@ -1,0 +1,10 @@
+Import('env')
+
+local_env = env.Clone()
+
+local_env.Prepend(CPPPATH=["vendor/sqlite"])
+
+local_env.add_source_files(env.modules_sources,"*.cpp")
+local_env.add_source_files(env.modules_sources,"core/*.cpp")
+local_env.add_source_files(env.modules_sources,"editor/*.cpp")
+local_env.add_source_files(env.modules_sources,"vendor/sqlite/sqlite3.c")
