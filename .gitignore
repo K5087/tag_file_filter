@@ -1,0 +1,9 @@
+# build
+/bin/
+/build/
+
+# project
+/doc/
+
+# compile_database
+compile_commands.json

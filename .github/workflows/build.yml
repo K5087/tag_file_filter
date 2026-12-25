@@ -1,0 +1,120 @@
+name: Build editor plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Release (${{ matrix.platform }}.${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, arch: x86_64, runner: windows-2025 }
+          - { platform: linux, arch: x86_64, runner: ubuntu-24.04 }
+          - { platform: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { platform: macos, arch: x86_64, runner: macos-26-intel }
+          - { platform: macos, arch: arm64, runner: macos-26 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install CMake and Ninja
+        run: python -m pip install cmake==4.5.1 ninja
+
+      - name: Install LLVM-MinGW
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $toolchain = 'llvm-mingw-20261104-ucrt-x86_64'
+          $archive = Join-Path $env:RUNNER_TEMP "$toolchain.zip"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261104/$toolchain.zip" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne '552191b5754c49a5a20723276a6fc56541ea1922c4c50b7b669022333fc1b40f') {
+            throw 'LLVM-MinGW archive checksum mismatch'
+          }
+          7z x $archive "-o$env:RUNNER_TEMP" -bso0
+          if ($LASTEXITCODE -ne 0) { throw 'LLVM-MinGW extraction failed' }
+          "$env:RUNNER_TEMP\$toolchain\bin" >> $env:GITHUB_PATH
+
+      - name: Install Clang 23 and clang-scan-deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /etc/apt/keyrings/llvm.asc
+          echo "deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y clang-23 clang-tools-23
+          echo "/usr/lib/llvm-23/bin" >> "$GITHUB_PATH"
+
+      - name: Install Clang 23 and clang-scan-deps for both Mac architectures
+        if: runner.os == 'macOS'
+        id: llvm
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: llvm
+          create-args: -c conda-forge clang=23=*_nocfg_* clangxx=23=*_nocfg_* clang-scan-deps=23
+
+      - name: Use Clang 23 and the macOS SDK
+        if: runner.os == 'macOS'
+        run: |
+          echo "${{ steps.llvm.outputs.environment-path }}/bin" >> "$GITHUB_PATH"
+          echo "SDKROOT=$(xcrun --sdk macosx --show-sdk-path)" >> "$GITHUB_ENV"
+          echo "MACOSX_DEPLOYMENT_TARGET=12.0" >> "$GITHUB_ENV"
+
+      - name: Configure Release for the Godot editor
+        run: >-
+          cmake -S . -B build/store -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DGODOTCPP_TARGET=editor -DGODOTCPP_PRECISION=single
+          -DGODOT_PROJECT_DIR=build/store
+
+      - name: Build the extension
+        run: |
+          cmake -E make_directory build/store/addons/tag_file_filter/bin/${{ matrix.platform }}
+          cmake --build build/store --target tag_file_filter --parallel
+
+      - name: Check that the editor library loads and exports init_library
+        working-directory: build/store/addons/tag_file_filter/bin/${{ matrix.platform }}
+        run: >-
+          python -c "from ctypes import CDLL; from pathlib import Path;
+          CDLL(str(next(Path.cwd().glob('libtag_file_filter.${{ matrix.platform }}.editor.${{ matrix.arch }}.*')))).init_library"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: library-${{ matrix.platform }}-${{ matrix.arch }}
+          path: build/store/addons/tag_file_filter/bin/
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: library-*
+          merge-multiple: true
+          path: build/store/addons/tag_file_filter/bin
+
+      - name: Package the store ZIP
+        run: python3 scripts/package.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/store/tag_file_filter.zip
+          archive: false
+          if-no-files-found: error
