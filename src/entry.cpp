@@ -1,6 +1,7 @@
 #include <godot_cpp/core/defs.hpp>
 
 import godot;
+
 import tfs;
 
 using namespace godot;

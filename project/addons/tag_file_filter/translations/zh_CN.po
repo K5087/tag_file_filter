@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Tag File Filter 1.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Tag File Filter"
+msgstr "文件标签筛选"
+
+msgid "Scan UIDs"
+msgstr "扫描 UID"
+
+msgid "Search files or enter a tag"
+msgstr "搜索文件或输入标签"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Left-click to clear all enabled tag filters, or select all when none are enabled. Right-click to move all active tags back to the tag library."
+msgstr "左键取消选中所有标签，未选中任何标签时则全选。右键将这里的所有标签移回标签库。"
+
+msgid "Left-click to clear all enabled extension filters, or select all when none are enabled. Right-click to move all active extensions back to the extension tag library."
+msgstr "左键取消选中所有扩展名，未选中任何扩展名时则全选。右键将这里的所有扩展名移回扩展名标签库。"
+
+msgid "Tags"
+msgstr "标签"
+
+msgid "Extension Tags"
+msgstr "扩展名标签"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "TFS Settings"
+msgstr "文件标签筛选设置"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "When a scanned file has no database record"
+msgstr "扫描到未入库的文件时"
+
+msgid "Ask on each scan"
+msgstr "每次扫描时询问"
+
+msgid "Create directory tags and record files"
+msgstr "创建目录标签并将文件入库"
+
+msgid "Skip new files"
+msgstr "跳过新文件"
+
+msgid "Clear Database Cache"
+msgstr "清空数据库缓存"
+
+msgid "This clears cached file and tag records. Project files are not deleted."
+msgstr "这会清空缓存中的文件和标签记录，不会删除项目文件。"
+
+msgid "Clear Cache"
+msgstr "清空缓存"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "New Files Found"
+msgstr "发现新文件"
+
+msgid "Create Tags and Record"
+msgstr "创建标签并入库"
+
+msgid "Skip New Files"
+msgstr "跳过新文件"
+
+msgid "Remember this choice for future scans"
+msgstr "记住此选择，以后扫描时自动使用"
+
+msgid "Tag Settings"
+msgstr "标签设置"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Delete Tag"
+msgstr "删除标签"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "Tag"
+msgstr "标签"
+
+msgid "Priority (must be unique)"
+msgstr "优先级（不能重复）"
+
+msgid "Delete this tag and remove it from all files?"
+msgstr "确定要删除此标签，并从所有文件中移除它吗？"
+
+msgid "Create Tag"
+msgstr "创建标签"
+
+msgid "Create"
+msgstr "创建"
+
+msgid "Edit Tags for Selected Files"
+msgstr "编辑所选文件的标签"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Assigned Tags (click to remove)"
+msgstr "已添加的标签（点击移除）"
+
+msgid "Available Tags (click to add)"
+msgstr "可用标签（点击添加）"
+
+msgid "Search tags"
+msgstr "搜索标签"
+
+msgid "Could not load tags. Check the Godot output."
+msgstr "无法加载标签，请查看 Godot 输出面板。"
+
+msgid "Could not load extensions. Check the Godot output."
+msgstr "无法加载扩展名，请查看 Godot 输出面板。"
+
+msgid "Could not load files. Check the Godot output."
+msgstr "无法加载文件，请查看 Godot 输出面板。"
+
+msgid "%s\nUID: %s"
+msgstr "%s\nUID：%s"
+
+msgid "Showing %d UID files"
+msgstr "当前显示 %d 个有 UID 的文件"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Godot FileSystem is unavailable."
+msgstr "Godot 文件系统不可用。"
+
+msgid "Waiting for the Godot FileSystem scan..."
+msgstr "正在等待 Godot 完成文件系统扫描…"
+
+msgid "Scanning project UIDs..."
+msgstr "正在扫描项目文件的 UID…"
+
+msgid "Could not collect project files. Check the Godot output."
+msgstr "无法获取项目文件列表，请查看 Godot 输出面板。"
+
+msgid "%d new files are not recorded. Create directory tags and add these files to the database?"
+msgstr "发现 %d 个未入库的新文件。要创建目录标签并将这些文件加入数据库吗？"
+
+msgid "Waiting for the new-file decision."
+msgstr "请选择如何处理新文件。"
+
+msgid "UID synchronization failed. Check the Godot output."
+msgstr "UID 同步失败，请查看 Godot 输出面板。"
+
+msgid "Project UIDs synchronized; skipped %d new files."
+msgstr "项目 UID 已同步，已跳过 %d 个新文件。"
+
+msgid "Project UIDs synchronized."
+msgstr "项目 UID 已同步。"
+
+msgid "Could not clear the database cache. Check the Godot output."
+msgstr "无法清空数据库缓存，请查看 Godot 输出面板。"
+
+msgid "Database cache cleared."
+msgstr "数据库缓存已清空。"
+
+msgid "Added tag \"%s\" to the filters."
+msgstr "已将标签“%s”加入筛选条件。"
+
+msgid "Tag \"%s\" does not exist. Create it?"
+msgstr "标签“%s”不存在。要创建它吗？"
+
+msgid "Could not add tag. Check the Godot output."
+msgstr "无法添加标签，请查看 Godot 输出面板。"
+
+msgid "Created tag \"%s\" and added it to the filters."
+msgstr "已创建标签“%s”并加入筛选条件。"
+
+msgid "Could not load file tags. Check the Godot output."
+msgstr "无法加载文件标签，请查看 Godot 输出面板。"
+
+msgid "Edit Tags for %d Files"
+msgstr "编辑 %d 个文件的标签"
+
+msgid "Could not update tags. Check the Godot output."
+msgstr "无法更新标签，请查看 Godot 输出面板。"
+
+msgid "Tags updated for %d files."
+msgstr "已更新 %d 个文件的标签。"
+
+msgid "Could not save: priority must be unique."
+msgstr "无法保存，优先级不能重复。"
+
+msgid "Tag settings saved."
+msgstr "标签设置已保存。"
+
+msgid "Could not delete the tag. Check the Godot output."
+msgstr "无法删除标签，请查看 Godot 输出面板。"
+
+msgid "Tag deleted and removed from linked files."
+msgstr "已删除标签，并从所有关联文件中移除。"

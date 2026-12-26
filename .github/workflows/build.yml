@@ -80,15 +80,13 @@ jobs:
           -DGODOT_PROJECT_DIR=build/store
 
       - name: Build the extension
-        run: |
-          cmake -E make_directory build/store/addons/tag_file_filter/bin/${{ matrix.platform }}
-          cmake --build build/store --target tag_file_filter --parallel
+        run: cmake --build build/store --target tag_file_filter --parallel
 
       - name: Check that the editor library loads and exports init_library
         working-directory: build/store/addons/tag_file_filter/bin/${{ matrix.platform }}
         run: >-
           python -c "from ctypes import CDLL; from pathlib import Path;
-          CDLL(str(next(Path.cwd().glob('libtag_file_filter.${{ matrix.platform }}.editor.${{ matrix.arch }}.*')))).init_library"
+          CDLL(str(next(Path.cwd().glob('tag_file_filter.${{ matrix.arch }}.*')))).init_library"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -108,13 +106,14 @@ jobs:
         with:
           pattern: library-*
           merge-multiple: true
-          path: build/store/addons/tag_file_filter/bin
+          path: project/addons/tag_file_filter/bin
 
       - name: Package the store ZIP
-        run: python3 scripts/package.py
+        working-directory: project
+        run: zip -r ../tag_file_filter.zip addons/tag_file_filter
 
       - uses: actions/upload-artifact@v7
         with:
-          path: build/store/tag_file_filter.zip
+          path: tag_file_filter.zip
           archive: false
           if-no-files-found: error

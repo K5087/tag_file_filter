@@ -124,6 +124,8 @@ static Ref<Texture2D> _get_file_tile_icon(const String &p_path) {
 void TagFileFilterDock::_bind_methods() {}
 
 TagFileFilterDock::TagFileFilterDock() {
+	set_translation_domain(TRANSLATION_DOMAIN);
+	set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
 	set_title(tr("Tag File Filter"));
 	// Keep the original layout key so renamed or translated titles reuse the saved dock height.
 	set_layout_key("Tag File System");
@@ -277,22 +279,23 @@ TagFileFilterDock::TagFileFilterDock() {
 	clear_cache_button->connect("pressed", callable_mp(this, &TagFileFilterDock::_clear_cache_requested));
 	new_file_settings_box->add_child(clear_cache_button);
 
-	clear_cache_dialog = memnew(ConfirmationDialog);
-	clear_cache_dialog->set_title(tr("Clear Database Cache"));
-	clear_cache_dialog->set_text(tr("This clears cached file and tag records. Project files are not deleted."));
-	clear_cache_dialog->set_ok_button_text(tr("Clear Cache"));
-	clear_cache_dialog->set_cancel_button_text(tr("Cancel"));
-	clear_cache_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_clear_cache_confirmed));
-	add_child(clear_cache_dialog);
+	auto make_confirmation = [this](const String &p_title, const String &p_ok, const String &p_cancel = String()) {
+		ConfirmationDialog *dialog = memnew(ConfirmationDialog);
+		dialog->set_title(p_title);
+		dialog->set_ok_button_text(p_ok);
+		dialog->set_cancel_button_text(p_cancel.is_empty() ? tr("Cancel") : p_cancel);
+		add_child(dialog);
+		return dialog;
+	};
 
-	new_file_dialog = memnew(ConfirmationDialog);
-	new_file_dialog->set_title(tr("New Files Found"));
-	new_file_dialog->set_ok_button_text(tr("Create Tags and Record"));
-	new_file_dialog->set_cancel_button_text(tr("Skip New Files"));
+	clear_cache_dialog = make_confirmation(tr("Clear Database Cache"), tr("Clear Cache"));
+	clear_cache_dialog->set_text(tr("This clears cached file and tag records. Project files are not deleted."));
+	clear_cache_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_clear_cache_confirmed));
+
+	new_file_dialog = make_confirmation(tr("New Files Found"), tr("Create Tags and Record"), tr("Skip New Files"));
 	new_file_dialog->set_hide_on_ok(false);
 	new_file_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_new_files_create_confirmed));
 	new_file_dialog->connect("canceled", callable_mp(this, &TagFileFilterDock::_new_files_skip_confirmed));
-	add_child(new_file_dialog);
 	VBoxContainer *new_file_prompt_box = memnew(VBoxContainer);
 	new_file_dialog->add_child(new_file_prompt_box);
 	new_file_prompt_label = memnew(Label);
@@ -304,14 +307,11 @@ TagFileFilterDock::TagFileFilterDock() {
 	remember_new_file_policy->set_text(tr("Remember this choice for future scans"));
 	new_file_prompt_box->add_child(remember_new_file_policy);
 
-	tag_settings_dialog = memnew(ConfirmationDialog);
-	tag_settings_dialog->set_title(tr("Tag Settings"));
-	tag_settings_dialog->set_ok_button_text(tr("Save"));
+	tag_settings_dialog = make_confirmation(tr("Tag Settings"), tr("Save"));
 	tag_settings_dialog->set_hide_on_ok(false);
 	tag_settings_dialog->add_button(tr("Delete Tag"), true, "delete_tag");
 	tag_settings_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_save_tag_settings));
 	tag_settings_dialog->connect("custom_action", callable_mp(this, &TagFileFilterDock::_tag_settings_custom_action));
-	add_child(tag_settings_dialog);
 	VBoxContainer *settings_box = memnew(VBoxContainer);
 	settings_box->set_custom_minimum_size(Size2(380, 135));
 	tag_settings_dialog->add_child(settings_box);
@@ -342,25 +342,17 @@ TagFileFilterDock::TagFileFilterDock() {
 	tag_priority->set_step(1);
 	settings_box->add_child(tag_priority);
 
-	tag_delete_dialog = memnew(ConfirmationDialog);
-	tag_delete_dialog->set_title(tr("Delete Tag"));
+	tag_delete_dialog = make_confirmation(tr("Delete Tag"), tr("Delete Tag"));
 	tag_delete_dialog->set_text(tr("Delete this tag and remove it from all files?"));
 	tag_delete_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_delete_tag_confirmed));
 	tag_delete_dialog->connect("canceled", callable_mp(this, &TagFileFilterDock::_delete_tag_canceled));
-	add_child(tag_delete_dialog);
 
-	tag_create_dialog = memnew(ConfirmationDialog);
-	tag_create_dialog->set_title(tr("Create Tag"));
-	tag_create_dialog->set_ok_button_text(tr("Create"));
+	tag_create_dialog = make_confirmation(tr("Create Tag"), tr("Create"));
 	tag_create_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_create_tag_confirmed));
-	add_child(tag_create_dialog);
 
-	file_tag_dialog = memnew(ConfirmationDialog);
-	file_tag_dialog->set_title(tr("Edit Tags for Selected Files"));
-	file_tag_dialog->set_ok_button_text(tr("Apply"));
+	file_tag_dialog = make_confirmation(tr("Edit Tags for Selected Files"), tr("Apply"));
 	file_tag_dialog->set_hide_on_ok(false);
 	file_tag_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_apply_file_tag_changes));
-	add_child(file_tag_dialog);
 
 	HBoxContainer *tag_lists = memnew(HBoxContainer);
 	tag_lists->set_custom_minimum_size(Size2(680, 360));

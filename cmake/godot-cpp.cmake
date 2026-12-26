@@ -31,6 +31,7 @@ endif()
 # The godot-cpp target has some of useful properties attached that can be retrieved like so.
 get_target_property(GODOTCPP_SUFFIX godot::cpp GODOTCPP_SUFFIX)
 get_target_property(GODOTCPP_PLATFORM godot::cpp GODOTCPP_PLATFORM)
+get_target_property(GODOTCPP_ARCH godot::cpp GODOTCPP_ARCH)
 
 set_target_properties(${LIBNAME}
     PROPERTIES
@@ -43,5 +44,8 @@ set_target_properties(${LIBNAME}
 set(GODOT_PROJECT_BINARY_DIR "${PROJECT_SOURCE_DIR}/${GODOT_PROJECT_DIR}/addons/${LIBNAME}/bin/${GODOTCPP_PLATFORM}")
 
 add_custom_command(TARGET ${LIBNAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${LIBNAME}>" "${GODOT_PROJECT_BINARY_DIR}/$<TARGET_FILE_NAME:${LIBNAME}>"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${GODOT_PROJECT_BINARY_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${LIBNAME}>"
+        "${GODOT_PROJECT_BINARY_DIR}/${LIBNAME}.${GODOTCPP_ARCH}$<TARGET_FILE_SUFFIX:${LIBNAME}>"
+    VERBATIM
 )

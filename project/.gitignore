@@ -9,3 +9,4 @@
 # dynamic
 *.dll
 *.so
+*.dylib

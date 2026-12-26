@@ -128,6 +128,8 @@ protected:
 	void _notification(int p_what);
 
 public:
+	static constexpr const char *TRANSLATION_DOMAIN = "tag_file_filter";
+
 	void _input(const Ref<InputEvent> &p_event) override;
 	TagFileFilterDock();
 	~TagFileFilterDock();

@@ -7,8 +7,8 @@ include_tags = PackedStringArray("editor_hint.windows.x86_64.single", "editor_hi
 
 [libraries]
 
-windows.editor.x86_64 = "./windows/libtag_file_filter.windows.template_debug.x86_64.dll"
-linux.editor.x86_64 = "./linux/libtag_file_filter.linux.template_debug.x86_64.so"
-linux.editor.arm64 = "./linux/libtag_file_filter.linux.template_debug.arm64.so"
-macos.editor.x86_64 = "./macos/libtag_file_filter.macos.template_debug.x86_64.dylib"
-macos.editor.arm64 = "./macos/libtag_file_filter.macos.template_debug.arm64.dylib"
+windows.editor.x86_64 = "./windows/tag_file_filter.x86_64.dll"
+linux.editor.x86_64 = "./linux/tag_file_filter.x86_64.so"
+linux.editor.arm64 = "./linux/tag_file_filter.arm64.so"
+macos.editor.x86_64 = "./macos/tag_file_filter.x86_64.dylib"
+macos.editor.arm64 = "./macos/tag_file_filter.arm64.dylib"
