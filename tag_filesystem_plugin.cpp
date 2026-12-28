@@ -5,13 +5,13 @@
 
 TagFileSystemPlugin::TagFileSystemPlugin() {
 	editor = memnew(TagFileSystemDock);
-	EditorDockManager::get_singleton()->add_dock(editor);
+	add_dock(editor);
 }
 
 TagFileSystemPlugin::~TagFileSystemPlugin() {
 	if (editor) {
 		if (EditorDockManager::get_singleton()) {
-			EditorDockManager::get_singleton()->remove_dock(editor);
+			remove_dock(editor);
 		}
 		memdelete(editor);
 		editor = nullptr;
