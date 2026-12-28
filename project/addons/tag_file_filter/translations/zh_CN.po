@@ -91,6 +91,15 @@ msgstr "颜色"
 msgid "Tag"
 msgstr "标签"
 
+msgid "Double-click to rename this tag."
+msgstr "双击重命名此标签。"
+
+msgid "Tag name cannot be empty."
+msgstr "标签名称不能为空。"
+
+msgid "A tag with this name already exists."
+msgstr "已有同名标签，请换一个名称。"
+
 msgid "Priority (must be unique)"
 msgstr "优先级（不能重复）"
 

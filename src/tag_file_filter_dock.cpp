@@ -313,7 +313,7 @@ TagFileFilterDock::TagFileFilterDock() {
 	tag_settings_dialog->connect("confirmed", callable_mp(this, &TagFileFilterDock::_save_tag_settings));
 	tag_settings_dialog->connect("custom_action", callable_mp(this, &TagFileFilterDock::_tag_settings_custom_action));
 	VBoxContainer *settings_box = memnew(VBoxContainer);
-	settings_box->set_custom_minimum_size(Size2(380, 135));
+	settings_box->set_custom_minimum_size(Size2(380, 135) * EditorInterface::get_singleton()->get_editor_scale());
 	tag_settings_dialog->add_child(settings_box);
 	Label *color_label = memnew(Label);
 	color_label->set_text(tr("Color"));
@@ -322,11 +322,18 @@ TagFileFilterDock::TagFileFilterDock() {
 	color_row->add_theme_constant_override("separation", 8);
 	settings_box->add_child(color_row);
 	tag_preview = _make_tag_chip(tr("Tag"), Color(0.42, 0.65, 0.95));
-	tag_preview->set_h_size_flags(Control::SIZE_SHRINK_BEGIN);
+	tag_preview->set_h_size_flags(Control::SIZE_EXPAND);
+	tag_preview->set_tooltip_text(tr("Double-click to rename this tag."));
+	tag_preview->connect("gui_input", callable_mp(this, &TagFileFilterDock::_tag_preview_gui_input));
 	color_row->add_child(tag_preview);
-	Control *color_row_spacer = memnew(Control);
-	color_row_spacer->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	color_row->add_child(color_row_spacer);
+	tag_name_edit = memnew(LineEdit);
+	tag_name_edit->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	tag_name_edit->set_keep_editing_on_text_submit(true);
+	tag_name_edit->connect("gui_input", callable_mp(this, &TagFileFilterDock::_tag_name_gui_input));
+	tag_name_edit->connect("text_submitted", callable_mp(this, &TagFileFilterDock::_finish_tag_rename).unbind(1));
+	tag_name_edit->connect("focus_exited", callable_mp(this, &TagFileFilterDock::_finish_tag_rename));
+	tag_name_edit->hide();
+	color_row->add_child(tag_name_edit);
 	tag_color = memnew(ColorPickerButton);
 	tag_color->set_edit_alpha(false);
 	tag_color->set_custom_minimum_size(Size2(64, 30));
@@ -341,6 +348,10 @@ TagFileFilterDock::TagFileFilterDock() {
 	tag_priority->set_max(1000000);
 	tag_priority->set_step(1);
 	settings_box->add_child(tag_priority);
+	// Keep this row in the layout so the first message wraps at the dialog width.
+	tag_settings_error = memnew(Label);
+	tag_settings_error->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
+	settings_box->add_child(tag_settings_error);
 
 	tag_delete_dialog = make_confirmation(tr("Delete Tag"), tr("Delete Tag"));
 	tag_delete_dialog->set_text(tr("Delete this tag and remove it from all files?"));
@@ -622,6 +633,7 @@ void TagFileFilterDock::_apply_default_bottom_height() {
 }
 
 void TagFileFilterDock::_update_filter_theme() {
+	tag_settings_error->add_theme_color_override("font_color", get_theme_color("error_color", "Editor"));
 	const Size2 row_minimum(0, tag_preview->get_combined_minimum_size().y);
 	active_tags->set_custom_minimum_size(row_minimum);
 	active_extensions->set_custom_minimum_size(row_minimum);
@@ -1178,6 +1190,9 @@ void TagFileFilterDock::_open_tag_settings(int64_t p_tag_id) {
 	for (const TagFileSystemTag &tag : tags) {
 		if (tag.id == p_tag_id) {
 			editing_tag_id = tag.id;
+			tag_name_edit->hide();
+			tag_settings_error->set_text(String());
+			tag_preview->show();
 			tag_preview->set_text(tag.name);
 			tag_color->set_pick_color(tag.color);
 			_tag_color_changed(tag.color);
@@ -1188,12 +1203,64 @@ void TagFileFilterDock::_open_tag_settings(int64_t p_tag_id) {
 	}
 }
 
-void TagFileFilterDock::_save_tag_settings() {
-	if (editing_tag_id == 0) {
+void TagFileFilterDock::_tag_preview_gui_input(const Ref<InputEvent> &p_event) {
+	const InputEventMouseButton *mouse = Object::cast_to<InputEventMouseButton>(p_event.ptr());
+	if (!mouse || !mouse->is_pressed() || mouse->get_button_index() != MOUSE_BUTTON_LEFT || !mouse->is_double_click()) {
 		return;
 	}
-	if (!database->update_tag(editing_tag_id, tag_color->get_pick_color(), int(tag_priority->get_value()))) {
-		status->set_text(tr("Could not save: priority must be unique."));
+	tag_preview->accept_event();
+	tag_name_edit->set_text(tag_preview->get_text());
+	tag_preview->hide();
+	tag_name_edit->show();
+	tag_name_edit->grab_focus();
+	// The double-click started on the preview, so the editor may never receive the release.
+	tag_name_edit->set_caret_column(tag_name_edit->get_text().length());
+	tag_name_edit->select_all();
+}
+
+void TagFileFilterDock::_tag_name_gui_input(const Ref<InputEvent> &p_event) {
+	if (p_event->is_action_pressed("ui_cancel")) {
+		tag_name_edit->accept_event();
+		tag_name_edit->set_text(tag_preview->get_text());
+		_finish_tag_rename();
+	}
+}
+
+bool TagFileFilterDock::_finish_tag_rename() {
+	if (!tag_name_edit->is_visible()) {
+		return true;
+	}
+	const String name = tag_name_edit->get_text().strip_edges();
+	if (name.is_empty()) {
+		tag_settings_error->set_text(tr("Tag name cannot be empty."));
+		return false;
+	}
+	for (const TagFileSystemTag &tag : tags) {
+		if (tag.id != editing_tag_id && tag.name == name) {
+			tag_settings_error->set_text(tr("A tag with this name already exists."));
+			return false;
+		}
+	}
+	tag_settings_error->set_text(String());
+	tag_preview->set_text(name);
+	tag_name_edit->hide();
+	tag_preview->show();
+	return true;
+}
+
+void TagFileFilterDock::_save_tag_settings() {
+	if (editing_tag_id == 0 || !_finish_tag_rename()) {
+		return;
+	}
+	const int priority = int(tag_priority->get_value());
+	for (const TagFileSystemTag &tag : tags) {
+		if (tag.id != editing_tag_id && tag.priority == priority) {
+			tag_settings_error->set_text(tr("Could not save: priority must be unique."));
+			return;
+		}
+	}
+	if (!database->update_tag(editing_tag_id, tag_preview->get_text(), tag_color->get_pick_color(), priority)) {
+		tag_settings_error->set_text(tr("Could not update tags. Check the Godot output."));
 		return;
 	}
 	tag_settings_dialog->hide();

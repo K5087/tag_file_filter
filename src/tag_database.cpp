@@ -474,23 +474,20 @@ int64_t TagFileSystem::add_tag(const String &p_tag) {
 	return success ? sqlite3_last_insert_rowid(db) : 0;
 }
 
-bool TagFileSystem::update_tag(int64_t p_tag_id, const Color &p_color, int p_priority) {
-	if (!db) {
+bool TagFileSystem::update_tag(int64_t p_tag_id, const String &p_name, const Color &p_color, int p_priority) {
+	const String name = p_name.strip_edges();
+	if (!db || name.is_empty()) {
 		return false;
 	}
 	sqlite3_stmt *statement = nullptr;
-	if (!_sqlite_prepare(db, "UPDATE tags SET color = ?1, priority = ?2 WHERE id = ?3;", &statement)) {
+	if (!_sqlite_prepare(db, "UPDATE tags SET name = ?1, color = ?2, priority = ?3 WHERE id = ?4;", &statement)) {
 		return false;
 	}
-	_sqlite_bind_text(statement, 1, p_color.to_html(false));
-	sqlite3_bind_int(statement, 2, p_priority);
-	sqlite3_bind_int64(statement, 3, p_tag_id);
-	const bool success = sqlite3_step(statement) == SQLITE_DONE;
-	if (!success) {
-		ERR_PRINT(String::utf8(sqlite3_errmsg(db)));
-	}
-	sqlite3_finalize(statement);
-	return success;
+	_sqlite_bind_text(statement, 1, name);
+	_sqlite_bind_text(statement, 2, p_color.to_html(false));
+	sqlite3_bind_int(statement, 3, p_priority);
+	sqlite3_bind_int64(statement, 4, p_tag_id);
+	return _sqlite_finish_query(statement, sqlite3_step(statement)) && sqlite3_changes(db) == 1;
 }
 
 bool TagFileSystem::remove_tag(int64_t p_tag_id) {

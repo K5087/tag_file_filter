@@ -38,6 +38,8 @@ export class TagFileFilterDock : public EditorDock {
 	AcceptDialog *settings_dialog = nullptr;
 	ColorPickerButton *tag_color = nullptr;
 	Button *tag_preview = nullptr;
+	LineEdit *tag_name_edit = nullptr;
+	Label *tag_settings_error = nullptr;
 	SpinBox *tag_priority = nullptr;
 	AcceptDialog *tag_delete_dialog = nullptr;
 	ConfirmationDialog *tag_create_dialog = nullptr;
@@ -115,6 +117,9 @@ export class TagFileFilterDock : public EditorDock {
 	void _available_tag_clicked(int p_index, const Vector2 &p_position, int p_button);
 	void _assigned_tag_clicked(int p_index, const Vector2 &p_position, int p_button);
 	void _apply_file_tag_changes();
+	void _tag_preview_gui_input(const Ref<InputEvent> &p_event);
+	void _tag_name_gui_input(const Ref<InputEvent> &p_event);
+	bool _finish_tag_rename();
 	void _save_tag_settings();
 	void _tag_color_changed(const Color &p_color);
 	void _tag_settings_custom_action(const String &p_action);
