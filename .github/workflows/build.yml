@@ -1,7 +1,6 @@
 name: Build editor plugin
 
 on:
-  push:
   workflow_dispatch:
 
 permissions:
