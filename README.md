@@ -12,3 +12,7 @@
 标签数据存储在 SQLite 数据库 `.godot/editor/tag_file_filter.db` 中。
 
 面板布局缓存在 `.godot/editor/tag_file_filter.cfg`中。
+
+## Documentation
+
+[Usage Guide](doc/usage.md)

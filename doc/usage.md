@@ -25,7 +25,7 @@ For example, click **sprites** and **.svg** on the right to find files like `res
 
 ## Edit a tag
 
-Right-click a tag in the **Tags** library. Double-click the colored preview to rename it, then click **Save**. Lower priority numbers appear first.
+Right-click a tag in the **Tags** library. Double-click the colored preview to rename it, then click **Save**. Higher priority numbers appear first.
 
 ![Tag Settings with the blue Character preview, color picker, priority and Delete Tag button.](images/tag-settings.png)
 

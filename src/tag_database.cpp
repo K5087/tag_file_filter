@@ -330,7 +330,7 @@ bool TagFileSystem::synchronize_files(const TagFileScan &p_scan, bool p_include_
 
 bool TagFileSystem::get_tags(godot::Vector<TagFileSystemTag> &r_tags) const {
 	sqlite3_stmt *statement = nullptr;
-	if (!db || !_sqlite_prepare(db, "SELECT id, name, priority, color FROM tags ORDER BY priority;", &statement)) {
+	if (!db || !_sqlite_prepare(db, "SELECT id, name, priority, color FROM tags ORDER BY priority DESC;", &statement)) {
 		return false;
 	}
 	godot::Vector<TagFileSystemTag> tags;

@@ -8,7 +8,7 @@ set(LIBNAME "tag_file_filter") # "The name of the library"
 
 # Now we can specify our own project which will inherit any global cmake properties or variables that have been defined.
 project(${LIBNAME}
-    VERSION 1.0
+    VERSION 1.0.1
     # DESCRIPTION "This repository serves as a quickstart template for GDExtension development with Godot 4.0+."
     # HOMEPAGE_URL "https://github.com/enetheru/godot-cpp-template/tree/main"
     LANGUAGES C CXX
